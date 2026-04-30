@@ -1,4 +1,4 @@
-name: 'boccia_dbt'
+name: 'boccia-dbt'
 version: '1.0.0'
 
 profile: 'boccia_dbt'
@@ -11,7 +11,7 @@ macro-paths: ["macros"]
 snapshot-paths: ["snapshots"]
 
 models:
-  boccia_dbt:
+  boccia-dbt:
     silver:
       +schema: silver
       +materialized: table

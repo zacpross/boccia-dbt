@@ -5,3 +5,4 @@ logs/
 .venv/
 profiles.yml
 *.pyc
+dbt_internal_packages/
