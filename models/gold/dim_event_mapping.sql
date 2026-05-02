@@ -86,3 +86,7 @@ SELECT
     CURRENT_TIMESTAMP                                               AS created_date,
     CURRENT_TIMESTAMP                                               AS updated_date
 FROM combined
+QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY ranking_event_name
+    ORDER BY match_confidence DESC
+) = 1

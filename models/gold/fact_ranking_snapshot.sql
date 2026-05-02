@@ -16,11 +16,15 @@ with_keys AS (
     SELECT
         {{ dbt_utils.generate_surrogate_key(['s.ranking_id', 's.license_number', 's.classification_name']) }}   AS ranking_key,
         a.athlete_key,
+        s.license_number,
         s.ranking_id,
         s.ranking_date::DATE            AS ranking_date,
         s.classification_name,
         s.position                      AS current_position,
-        s.position - s.previous_position AS position_change,
+        CASE
+            WHEN s.previous_position = 0 THEN NULL
+            ELSE s.position - s.previous_position
+        END                             AS position_change,
         s.total_points,
         s.events_competed
     FROM source s

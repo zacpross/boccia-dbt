@@ -4,6 +4,7 @@ WITH raw AS (
 
 flattened AS (
     SELECT
+        g.value:key::VARCHAR                AS classification_name,
         a.value:license::VARCHAR            AS license_number,
         a.value:rankingId::NUMBER           AS ranking_id,
         raw_data:date::TIMESTAMP            AS ranking_date,
