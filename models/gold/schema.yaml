@@ -1,0 +1,59 @@
+version: 2
+
+models:
+
+  # ---------------------------------------------------------------------------
+  # Gold — Views
+  # ---------------------------------------------------------------------------
+
+  - name: vw_athlete_rankings
+    description: "Current athlete rankings joined to athlete attributes"
+    columns:
+      - name: athlete_key
+        tests:
+          - not_null
+      - name: athlete_name
+        tests:
+          - not_null
+      - name: current_position
+        tests:
+          - not_null
+
+  - name: vw_athlete_points
+    description: "Ranking point breakdown per athlete per event"
+    columns:
+      - name: athlete_key
+        tests:
+          - not_null
+      - name: event_name
+        tests:
+          - not_null
+      - name: points_earned
+        tests:
+          - not_null
+
+  - name: vw_athlete_event_results
+    description: "Event results joined through bridge to individual athletes"
+    columns:
+      - name: athlete_name
+        tests:
+          - not_null
+      - name: event_name
+        tests:
+          - not_null
+      - name: finish_position
+        tests:
+          - not_null
+
+  - name: vw_event_results_full
+    description: "Full event results including pool standings context"
+    columns:
+      - name: event_name
+        tests:
+          - not_null
+      - name: entrant_name
+        tests:
+          - not_null
+      - name: finishing_rank
+        tests:
+          - not_null

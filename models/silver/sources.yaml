@@ -1,0 +1,55 @@
+version: 2
+
+sources:
+  - name: bronze
+    database: cat_db
+    schema: bronze
+    description: "Raw source tables loaded from the Boccia assessment data"
+
+    tables:
+      - name: ranking_json
+        description: "Raw JSON ranking publications from World Boccia ranking system"
+        columns:
+          - name: raw_data
+            description: "Full JSON document for a ranking publication"
+            tests:
+              - not_null
+
+      - name: event_final_standings
+        description: "Final event standings and ranking points per entrant"
+        columns:
+          - name: entrant_id
+            tests:
+              - not_null
+          - name: event_id
+            tests:
+              - not_null
+          - name: event_category_id
+            tests:
+              - not_null
+          - name: finishing_rank
+            tests:
+              - not_null
+
+      - name: entrants_standing_in_bracket
+        description: "Pool stage standings per entrant"
+        columns:
+          - name: entrant_id
+            tests:
+              - not_null
+          - name: event_id
+            tests:
+              - not_null
+          - name: event_category_id
+            tests:
+              - not_null
+
+      - name: matches_incl_knockout
+        description: "Individual match results for pool and knockout rounds"
+        columns:
+          - name: entrant_id
+            tests:
+              - not_null
+          - name: match_id
+            tests:
+              - not_null
