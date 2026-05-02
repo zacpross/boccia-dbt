@@ -214,9 +214,6 @@ models:
                 field: entrant_key
               config:
                 severity: warn
-                - name: position
-                  tests:
-                    - not_null
       - name: position
         tests:
           - not_null
