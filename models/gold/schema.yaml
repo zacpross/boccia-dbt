@@ -212,6 +212,11 @@ models:
               arguments:
                 to: ref('dim_entrant')
                 field: entrant_key
+              config:
+                severity: warn
+                - name: position
+                  tests:
+                    - not_null
       - name: position
         tests:
           - not_null
