@@ -3,7 +3,295 @@ version: 2
 models:
 
   # ---------------------------------------------------------------------------
-  # Gold — Views
+  # Dimensions
+  # ---------------------------------------------------------------------------
+
+  - name: dim_date
+    description: "Conformed calendar dimension, 2000-01-01 to 2100-12-31"
+    columns:
+      - name: date_key
+        description: "Integer date key in YYYYMMDD format"
+        tests:
+          - not_null
+          - unique
+      - name: full_date
+        tests:
+          - not_null
+          - unique
+      - name: quarter
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Q1', 'Q2', 'Q3', 'Q4']
+
+  - name: dim_athlete
+    description: "Master athlete registry from World Boccia rankings — SCD Type 2"
+    columns:
+      - name: athlete_key
+        tests:
+          - not_null
+          - unique
+      - name: license_number
+        tests:
+          - not_null
+      - name: athlete_name
+        tests:
+          - not_null
+      - name: country
+        tests:
+          - not_null
+      - name: classification_name
+        tests:
+          - not_null
+      - name: is_current
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [true, false]
+
+  - name: dim_entrant
+    description: "Event-specific entrant registrations"
+    columns:
+      - name: entrant_key
+        tests:
+          - not_null
+          - unique
+      - name: entrant_id
+        tests:
+          - not_null
+          - unique
+      - name: entrant_name
+        tests:
+          - not_null
+      - name: country
+        tests:
+          - not_null
+
+  - name: dim_event
+    description: "Master event dimension — one row per tournament"
+    columns:
+      - name: event_key
+        tests:
+          - not_null
+          - unique
+      - name: event_id
+        tests:
+          - not_null
+          - unique
+      - name: event_name
+        tests:
+          - not_null
+      - name: event_date
+        tests:
+          - not_null
+      - name: event_type
+        tests:
+          - not_null
+
+  - name: dim_event_category
+    description: "Classification categories within events — snowflaked from dim_event"
+    columns:
+      - name: event_category_key
+        tests:
+          - not_null
+          - unique
+      - name: event_category_id
+        tests:
+          - not_null
+          - unique
+      - name: event_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_event')
+                field: event_key
+      - name: classification_name
+        tests:
+          - not_null
+
+  - name: dim_event_mapping
+    description: "Crosswalk between ranking system event names and warehouse events"
+    columns:
+      - name: event_mapping_key
+        tests:
+          - not_null
+          - unique
+      - name: ranking_event_name
+        tests:
+          - not_null
+          - unique
+      - name: match_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['exact', 'fuzzy', 'unmatched']
+      - name: match_confidence
+        tests:
+          - not_null
+
+  - name: dim_bridge_entrant_athlete
+    description: "Bridge table resolving many-to-many between entrants and athletes"
+    columns:
+      - name: entrant_key
+        tests:
+          - not_null
+      - name: match_confidence
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['exact', 'fuzzy', 'unmatched']
+      - name: role
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['individual', 'member']
+      - name: sequence
+        tests:
+          - not_null
+
+  # ---------------------------------------------------------------------------
+  # Facts
+  # ---------------------------------------------------------------------------
+
+  - name: fact_event_results
+    description: "Final tournament standings per entrant per event category"
+    columns:
+      - name: result_key
+        tests:
+          - not_null
+          - unique
+      - name: event_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_event')
+                field: event_key
+      - name: event_category_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_event_category')
+                field: event_category_key
+      - name: entrant_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_entrant')
+                field: entrant_key
+      - name: finishing_rank
+        tests:
+          - not_null
+      - name: total_points
+        tests:
+          - not_null
+
+  - name: fact_pool_standings
+    description: "Pool stage standings per entrant per pool"
+    columns:
+      - name: pool_key
+        tests:
+          - not_null
+          - unique
+      - name: event_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_event')
+                field: event_key
+      - name: entrant_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_entrant')
+                field: entrant_key
+      - name: position
+        tests:
+          - not_null
+
+  - name: fact_matches
+    description: "Individual match results — bidirectional, one row per entrant per match"
+    columns:
+      - name: match_key
+        tests:
+          - not_null
+          - unique
+      - name: event_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_event')
+                field: event_key
+      - name: entrant_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_entrant')
+                field: entrant_key
+      - name: match_id
+        tests:
+          - not_null
+      - name: entrant_won
+        tests:
+          - not_null
+      - name: is_draw
+        tests:
+          - not_null
+
+  - name: fact_ranking_snapshot
+    description: "Athlete ranking positions per ranking publication — periodic snapshot"
+    columns:
+      - name: ranking_key
+        tests:
+          - not_null
+          - unique
+      - name: license_number
+        tests:
+          - not_null
+      - name: ranking_id
+        tests:
+          - not_null
+      - name: current_position
+        tests:
+          - not_null
+      - name: total_points
+        tests:
+          - not_null
+
+  - name: fact_ranking_points
+    description: "Event-level point contributions per athlete per ranking publication"
+    columns:
+      - name: point_key
+        tests:
+          - not_null
+          - unique
+      - name: athlete_key
+        tests:
+          - not_null
+      - name: ranking_id
+        tests:
+          - not_null
+      - name: event_name
+        tests:
+          - not_null
+      - name: points_earned
+        tests:
+          - not_null
+      - name: is_eligible
+        tests:
+          - not_null
+
+  # ---------------------------------------------------------------------------
+  # Views
   # ---------------------------------------------------------------------------
 
   - name: vw_athlete_rankings
