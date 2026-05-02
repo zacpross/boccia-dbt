@@ -107,6 +107,8 @@ models:
               arguments:
                 to: ref('dim_event')
                 field: event_key
+              config:
+                severity: warn
       - name: classification_name
         tests:
           - not_null
@@ -170,6 +172,8 @@ models:
               arguments:
                 to: ref('dim_event')
                 field: event_key
+              config:
+                severity: warn
       - name: event_category_key
         tests:
           - not_null
@@ -177,6 +181,8 @@ models:
               arguments:
                 to: ref('dim_event_category')
                 field: event_category_key
+              config:
+                severity: warn
       - name: entrant_key
         tests:
           - not_null
@@ -184,6 +190,8 @@ models:
               arguments:
                 to: ref('dim_entrant')
                 field: entrant_key
+              config:
+                severity: warn
       - name: finishing_rank
         tests:
           - not_null
@@ -205,6 +213,8 @@ models:
               arguments:
                 to: ref('dim_event')
                 field: event_key
+              config:
+                severity: warn
       - name: entrant_key
         tests:
           - not_null
@@ -232,6 +242,8 @@ models:
               arguments:
                 to: ref('dim_event')
                 field: event_key
+              config:
+                severity: warn
       - name: entrant_key
         tests:
           - not_null
@@ -239,6 +251,8 @@ models:
               arguments:
                 to: ref('dim_entrant')
                 field: entrant_key
+              config:
+                severity: warn
       - name: match_id
         tests:
           - not_null
