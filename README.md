@@ -26,6 +26,25 @@ Data flows through three layers:
 - SCD Type 2 on `dim_athlete` to track country and classification changes over a career
 - Bridge table pattern to resolve many-to-many between entrants and athletes for pairs/team events
 
+# Setup Scripts
+
+These scripts must be run before dbt can execute. Run them in order on initial deployment.
+
+## Execution Order
+
+1. `01_create_schemas.sql` — creates bronze, silver, gold schemas
+2. `02_create_file_formats.sql` — creates CSV and JSON file formats
+3. `03_create_bronze_tables.sql` — creates raw bronze tables
+4. `04_load_bronze.sql` — loads data from stage into bronze tables
+
+## Production Notes
+
+Steps 1-3 are one-time setup. Step 4 runs on each data refresh.
+
+After these scripts complete, run `dbt run` to build silver and gold layers.
+
+In production, an orchestrator like Airflow would trigger these scripts to run.
+
 ## Running the Project
 
 ```bash
